@@ -1,0 +1,36 @@
+name: Download package
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_name:
+        description: 'Application package name'
+        required: true
+        default: 'tv.danmaku.bili'
+
+jobs:
+  download-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: install deps
+        run: pip install gplaydl
+      - name: Download package
+        run: |
+          mkdir pkg
+          cd pkg
+          gplaydl auth
+          gplaydl download ${{ github.event.inputs.package_name }}
+      - name: Pack files
+        run: zip ${{ github.event.inputs.package_name }}.apks ./pkg/*.apk
+      - name: Upload apks
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event.inputs.package_name }}.apks
+          path: ./${{ github.event.inputs.package_name }}.apks
+          archive: false
+      
+      - name: Upload all files
+        uses: actions/upload-artifact@v7
+        with:
+          name: all-files
+          path: ./pkg
